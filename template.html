@@ -33,7 +33,7 @@ label{cursor:pointer}.group li:has(:checked) label{color:var(--mut)}.why{font-si
 .prompt{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 18px}.prompt summary{cursor:pointer;font-weight:700;padding:13px 0}.prompt p{padding-bottom:12px}
 button{font:inherit;font-weight:700;background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}.copy{margin-bottom:18px}
 .bad,.review{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px}.bad{background:var(--wbg);border-color:transparent}.bad h3{color:var(--warn)}.bad li{padding:3px 0}
-.review dl>div{display:grid;grid-template-columns:8em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.review dt{font-weight:700}.review .hi dt{color:var(--warn)}.review p{margin-top:12px}
+.review dl>div{display:grid;grid-template-columns:8em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.review dt{font-weight:700}.review:not(.uptime) .hi dt{color:var(--warn)}.review p{margin-top:12px}
 .diagrams{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.diagrams h3{grid-column:1/-1;margin:0}
 figure{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column}figcaption{font-size:15px;line-height:1.65;color:var(--mut);margin-top:auto}figcaption b{display:block;color:var(--ink);font-size:17px}
 svg{width:100%;height:auto}svg text{font-size:16px;text-anchor:middle;fill:var(--ink)}svg .s{font-size:14px;fill:var(--mut)}svg .f{font-size:14px;text-anchor:start}svg .h{font-weight:700}svg .r{text-anchor:end}svg .kt{fill:var(--on);font-weight:700}
@@ -56,6 +56,7 @@ nav{top:0;z-index:4;background:var(--bg);display:flex;gap:18px;overflow-x:auto;m
 <label class="q"><input type="checkbox" value="pii">會存姓名、電話等個人資料</label>
 <label class="q"><input type="checkbox" value="pay">會收錢</label>
 <label class="q"><input type="checkbox" value="work">別人的工作要靠它</label>
+<label class="q"><input type="checkbox" value="ha">停幾分鐘就會有損失</label>
 <label class="q"><input type="checkbox" value="ai">產品裡有 AI 功能</label>
 <p class="lv" id="lv" aria-live="polite"></p></fieldset></div></div>
 <div class="wrap"><nav aria-label="階段">@@NAV@@</nav><main>@@STAGES@@</main></div>
@@ -68,11 +69,11 @@ nav{top:0;z-index:4;background:var(--bg);display:flex;gap:18px;overflow-x:auto;m
 <script>
 (()=>{const $=(s,r=document)=>[...r.querySelectorAll(s)],K='vibe-to-launch';let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch{}
 const boxes=$('input[type=checkbox]'),key=b=>b.id||'q-'+b.value;boxes.forEach(b=>b.checked=!!st[key(b)]);
-const names=['自己用的原型','公開網站','正式服務'],notes=['做基本項目就好。之後要給別人用，再回來重新勾選。','多了安全、手機和回復上一版的檢查。','有帳號、個資、收款，或別人要靠它工作，全部都要做。'];
-function up(){const q=Object.fromEntries($('#qs input').map(b=>[b.value,b.checked])),lv=q.login||q.pii||q.pay||q.work?2:q.pub?1:0;
+const names=['自己用的原型','公開網站','正式服務'],notes=['做基本項目就好。之後要給別人用，再回來重新勾選。','多了安全、手機和回復上一版的檢查。','有帳號、個資、收款，或別人要靠它，就要做完整的檢查。'];
+function up(){const q=Object.fromEntries($('#qs input').map(b=>[b.value,b.checked])),lv=q.login||q.pii||q.pay||q.work||q.ha?2:q.pub?1:0;
 $('.group').forEach(g=>{const off=g.dataset.if&&!q[g.dataset.if];let n=0;$('li',g).forEach(l=>{l.hidden=off||+l.dataset.lv>lv;n+=!l.hidden});g.hidden=!n});
 let T=0,D=0;$('.stage').forEach((s,i)=>{const v=$('.group li',s).filter(l=>!l.hidden),d=v.filter(l=>l.querySelector('input').checked).length;s.hidden=!v.length;const a=$('nav a')[i];a.hidden=!v.length;a.style.setProperty('--p',v.length?d/v.length*100+'%':'0%');T+=v.length;D+=d});
-$('.diagrams').forEach(d=>d.hidden=lv<1);$('.review').forEach(d=>d.hidden=lv<1);
+$('.uptime').forEach(d=>d.hidden=!q.ha);$('.diagrams').forEach(d=>d.hidden=lv<1);$('.review').forEach(d=>d.hidden=lv<1);
 let left=0;$('.go li').forEach(l=>{l.hidden=+l.dataset.min>lv;const ok=document.getElementById(l.dataset.for).checked;l.classList.toggle('ok',ok);left+=!l.hidden&&!ok});
 document.getElementById('lv').innerHTML='<b>'+names[lv]+'，共 '+T+' 項</b><br>'+notes[lv];
 document.getElementById('sum').textContent=D+'／'+T+(left?'，'+left+' 件擋著上線':D<T?'，還剩 '+(T-D)+' 項':'，全部完成');

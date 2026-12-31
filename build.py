@@ -43,6 +43,11 @@ WHY = {
  "程式碼和 git 歷史裡沒有金鑰": "已經公開過的金鑰要當成別人已經拿到，所以先作廢，再清歷史。",
  "輸入在後端再驗一次": "前端的檢查可以繞過，任何人都能直接呼叫你的 API。",
  "**用 A 帳號直接打 API": "畫面上看不到 B 的資料，不代表 API 不會給。把網址或請求裡的編號換掉，試一次就知道。",
+ "列出單點": "多跑一份後端，資料庫還是只有一個，資料庫壞了照樣全停。",
+ "資料庫用會自動切換": "備援會跟著同步，誤刪的資料在備援上也會被刪掉，所以不能代替備份。",
+ "呼叫外部服務要設逾時": "沒有逾時，對方變慢時請求會一直堆著，最後拖垮你自己的服務。",
+ "壓真實的流程": "首頁常有快取，撐得住不代表要讀寫資料庫的流程也撐得住。",
+ "壓完檢查資料": "很多人同時操作才會出現的錯，平常一個人測不出來。",
  "是否付款成功，以金流後端通知為準": "付款後跳回的成功頁，使用者可以自己打開，不能當成付款證明。",
  "同一則通知收到兩次": "金流沒收到你的回應時通常會重送，重複收到通知是正常情況。",
  "知道怎麼回到上一版": "出事時才找按鈕，會多花時間，也容易按錯。",
@@ -69,7 +74,7 @@ for p in parts[1:]:
         groups.append(cur)
         for l in body.splitlines():
             if l.startswith("### "):
-                name = l[4:]; cond = "pay" if name.startswith("收款") else "ai" if name.startswith("AI 功能") else ""
+                name = l[4:]; cond = "pay" if name.startswith("收款") else "ai" if name.startswith("AI 功能") else "ha" if name.startswith("高可用") else ""
                 cur = [re.sub(r"（.*", "", name), cond, []]; groups.append(cur)
             elif l.startswith("- [ ] "):
                 cur[2].append((l[6], l[8:]))
@@ -102,7 +107,7 @@ for n, name, groups, passed in stages:
         g += f'<div class="group"{f" data-if={cond}" if cond else ""}>' + (f"<h3>{gn}</h3>" if gn else "")
         g += "<ul>" + "".join(item(n, *x) for x in items) + "</ul></div>"
     extra = ""
-    if n == 2: extra = "@@DIAGRAMS@@"
+    if n == 2: extra = "@@UPTIME@@@@DIAGRAMS@@"
     if n == 4: extra = '<div class="bad"><h3>AI 這樣做，就請它重來</h3><ul>' + "".join(f"<li>{md(b)}</li>" for b in bad) + "</ul></div>"
     if n == 5: extra = "@@REVIEW@@"
     done = f'<p class="pass"><b>做到這樣才往下</b>{md(passed)}</p>' if passed else ""
@@ -113,6 +118,7 @@ assert len(gate_ids) == len(GATE), gate_ids
 gate = "".join(f'<li data-min="{lv}" data-for="{gate_ids[t]}"><a href="#{gate_ids[t]}">{t}</a></li>' for t, _, lv in GATE)
 out = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
 for k, v in {"NAV": nav, "STAGES": main, "GATE": gate, "REFS": "".join(f"<li>{md(r)}</li>" for r in refs),
+             "UPTIME": open(os.path.join(HERE, "uptime.html"), encoding="utf-8").read(),
              "DIAGRAMS": open(os.path.join(HERE, "diagrams.html"), encoding="utf-8").read(),
              "REVIEW": open(os.path.join(HERE, "review.html"), encoding="utf-8").read()}.items():
     out = out.replace(f"@@{k}@@", v)
