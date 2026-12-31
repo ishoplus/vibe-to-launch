@@ -49,6 +49,10 @@ WHY = {
  "用手機測首頁和核心頁": "你的電腦和網路通常比使用者的快，只在自己電腦上測，看不出慢。",
  "列表要分頁": "測試時只有十筆資料，怎麼寫都快。資料多了才會慢，AI 也常漏掉這一點。",
  "有用快取的話": "快取設錯，可能把 A 的個人頁面拿給 B 看。",
+ "AI 碰不到正式資料庫": "AI 會誤判自己連的是測試還是正式環境，刪掉的資料不一定救得回來。",
+ "金額用整數或精確小數": "用浮點數算，0.1 加 0.2 不會剛好等於 0.3，累積起來帳會對不上。",
+ "會寄信的，設好": "沒設好的話，驗證信和收據很容易被當成垃圾信。",
+ "選一個數字": "做完上線不代表問題解決了。沒人用的話，早點知道才能早點改或停。",
  "列出單點": "多跑一份後端，資料庫還是只有一個，資料庫壞了照樣全停。",
  "資料庫用會自動切換": "備援會跟著同步，誤刪的資料在備援上也會被刪掉，所以不能代替備份。",
  "呼叫外部服務要設逾時": "沒有逾時，對方變慢時請求會一直堆著，最後拖垮你自己的服務。",
@@ -69,6 +73,11 @@ GATE = [
  ("有真實資料，但沒有還原過的備份", "自動備份開啟", "2"),
  ("高風險流程沒有人說得清楚", "高風險的程式碼，有人能說清楚", "2"),
 ]
+
+# 時間不夠先做的
+TOP = ["金鑰放環境變數", "付費服務設預算上限", "AI 碰不到正式資料庫", "程式碼和 git 歷史裡沒有金鑰", "資料庫和檔案空間沒有對外公開",
+       "**用 A 帳號直接打 API", "高風險流程有自動測試", "高風險的程式碼，有人能說清楚", "知道怎麼回到上一版", "有錯誤監控", "自動備份開啟"]
+topped = set()
 
 src = open(SRC, encoding="utf-8").read()
 parts = re.split(r"^## ", src, flags=re.M)
@@ -103,7 +112,8 @@ def item(si, mark, text):
             used.add(k); why = f'<p class="why">{md(v)}</p>'
     for t, k, _ in GATE:
         if text.startswith(k): gate_ids[t] = iid
-    return (f'<li data-lv="{LV[mark]}"><input type="checkbox" id="{iid}"><div><label for="{iid}">{md(text)}</label>{why}</div></li>')
+    top = [k for k in TOP if text.startswith(k)]; topped.update(top)
+    return (f'<li data-lv="{LV[mark]}"{" data-top" if top else ""}><input type="checkbox" id="{iid}"><div><label for="{iid}">{md(text)}</label>{why}</div></li>')
 
 nav, main = "", ""
 for n, name, groups, passed in stages:
@@ -121,6 +131,7 @@ for n, name, groups, passed in stages:
     main += (f'<section class="stage" id="s{n}"><header><h2>{name}</h2><p>{intro}</p></header>{g}{extra}{done}'
              f'<details class="prompt"><summary>貼給 AI 的話</summary><p>{html.escape(prompt)}</p><button type="button" class="copy">複製</button></details></section>')
 assert not set(WHY) - used, set(WHY) - used
+assert topped == set(TOP), set(TOP) - topped
 assert len(gate_ids) == len(GATE), gate_ids
 gate = "".join(f'<li data-min="{lv}" data-for="{gate_ids[t]}"><a href="#{gate_ids[t]}">{t}</a></li>' for t, _, lv in GATE)
 out = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()

@@ -41,7 +41,7 @@ svg{width:100%;height:auto}svg text{font-size:16px;text-anchor:middle;fill:var(-
 .go{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:56px 24px}.go>div{max-width:1032px;margin:auto}.go p{color:var(--mut);margin-top:6px;max-width:40em}
 .go ul{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.go li{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px}.go li::after{content:"還沒確認";color:var(--warn);font-weight:700;white-space:nowrap}.go li.ok::after{content:"沒有這個問題";color:var(--pri)}
 footer{padding-top:48px;padding-bottom:40px;font-size:15px;color:var(--mut)}footer h2{font-size:20px;color:var(--ink)}footer li{padding:6px 0}footer p{margin-top:16px}
-.bar{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 24px;z-index:5}.bar>div{max-width:1032px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}.bar b{font-variant-numeric:tabular-nums}.bar a{font-weight:700;white-space:nowrap}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 24px;z-index:5}.bar>div{max-width:1032px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}.bar b{font-variant-numeric:tabular-nums}.bar span{display:flex;align-items:center;gap:16px}#top{background:none;color:var(--pri);border:1px solid var(--pri);padding:4px 12px}#top[aria-pressed=true]{background:var(--pri);color:var(--on)}.bar a{font-weight:700;white-space:nowrap}
 #reset{background:none;color:var(--mut);border:1px solid var(--line);margin-top:24px}
 @media(max-width:820px){.top>div{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:40px;padding-bottom:36px}.wrap{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:0}
 nav{top:0;z-index:4;background:var(--bg);display:flex;gap:18px;overflow-x:auto;margin:0 -24px;padding:8px 24px;border-bottom:1px solid var(--line);scrollbar-width:none}nav a{white-space:nowrap;font-size:15px;padding:6px 0}html{scroll-padding-top:76px}
@@ -65,17 +65,18 @@ nav{top:0;z-index:4;background:var(--bg);display:flex;gap:18px;overflow-x:auto;m
 <p>分級方式和不能上線的條件，是依實務整理的判斷，不是上述標準的原文。法律部分只是提醒，不是法律意見。醫療、金融或大量敏感個資的系統，這份清單不夠，請找專業的人。</p>
 <p>想讓 AI 自動檢查其中一部分，可以試試 <a href="https://github.com/ishoplus/vibe-guard">vibe-guard</a>，支援 Claude Code 和 Codex，目前是早期版本。</p>
 <p>勾選紀錄只存在你的瀏覽器。</p><button type="button" id="reset">清除勾選</button></footer>
-<div class="bar"><div><b id="sum" aria-live="polite"></b><a href="#go">看能不能上線</a></div></div>
+<div class="bar"><div><b id="sum" aria-live="polite"></b><span><button type="button" id="top" aria-pressed="false">只看最重要的</button><a href="#go">能上線嗎</a></span></div></div>
 <script>
 (()=>{const $=(s,r=document)=>[...r.querySelectorAll(s)],K='vibe-to-launch';let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch{}
 const boxes=$('input[type=checkbox]'),key=b=>b.id||'q-'+b.value;boxes.forEach(b=>b.checked=!!st[key(b)]);
 const names=['自己用的原型','公開網站','正式服務'],notes=['做基本項目就好。之後要給別人用，再回來重新勾選。','多了安全、手機和回復上一版的檢查。','有帳號、個資、收款，或別人要靠它，就要做完整的檢查。'];
+let top=false;const tb=document.getElementById('top');tb.onclick=()=>{top=!top;tb.setAttribute('aria-pressed',top);tb.textContent=top?'看全部':'只看最重要的';up();document.querySelector('.wrap').scrollIntoView()};
 function up(){const q=Object.fromEntries($('#qs input').map(b=>[b.value,b.checked])),lv=q.login||q.pii||q.pay||q.work||q.ha?2:q.pub?1:0;
-$('.group').forEach(g=>{const off=g.dataset.if&&!q[g.dataset.if];let n=0;$('li',g).forEach(l=>{l.hidden=off||+l.dataset.lv>lv;n+=!l.hidden});g.hidden=!n});
-let T=0,D=0;$('.stage').forEach((s,i)=>{const v=$('.group li',s).filter(l=>!l.hidden),d=v.filter(l=>l.querySelector('input').checked).length;s.hidden=!v.length;const a=$('nav a')[i];a.hidden=!v.length;a.style.setProperty('--p',v.length?d/v.length*100+'%':'0%');T+=v.length;D+=d});
-$('.uptime').forEach(d=>d.hidden=!q.ha);$('.diagrams').forEach(d=>d.hidden=lv<1);$('.review').forEach(d=>d.hidden=lv<1);
+$('.group').forEach(g=>{const off=g.dataset.if&&!q[g.dataset.if];let n=0;$('li',g).forEach(l=>{l.hidden=off||+l.dataset.lv>lv||top&&!("top" in l.dataset);n+=!l.hidden});g.hidden=!n});
+let T=0,D=0;$('.bad').forEach(d=>d.hidden=top);$('.stage').forEach((s,i)=>{const v=$('.group li',s).filter(l=>!l.hidden),d=v.filter(l=>l.querySelector('input').checked).length;s.hidden=!v.length;const a=$('nav a')[i];a.hidden=!v.length;a.style.setProperty('--p',v.length?d/v.length*100+'%':'0%');T+=v.length;D+=d});
+$('.uptime').forEach(d=>d.hidden=top||!q.ha);$('.diagrams').forEach(d=>d.hidden=top||lv<1);$('.review:not(.uptime)').forEach(d=>d.hidden=top||lv<1);
 let left=0;$('.go li').forEach(l=>{l.hidden=+l.dataset.min>lv;const ok=document.getElementById(l.dataset.for).checked;l.classList.toggle('ok',ok);left+=!l.hidden&&!ok});
-document.getElementById('lv').innerHTML='<b>'+names[lv]+'，共 '+T+' 項</b><br>'+notes[lv];
+document.getElementById('lv').innerHTML='<b>'+names[lv]+(top?'，最重要的 ':'，共 ')+T+' 項</b><br>'+notes[lv];
 document.getElementById('sum').textContent=D+'／'+T+(left?'，'+left+' 件擋著上線':D<T?'，還剩 '+(T-D)+' 項':'，全部完成');
 st=Object.fromEntries(boxes.filter(b=>b.checked).map(b=>[key(b),1]));try{localStorage.setItem(K,JSON.stringify(st))}catch{}}
 boxes.forEach(b=>b.addEventListener('change',up));
