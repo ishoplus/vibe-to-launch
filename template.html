@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibe coding 從零到上線</title>
+<meta name="description" content="用 AI 寫的網站或 App，上線前要做到哪些事。回答幾題，只看你需要做的項目。">
+<meta property="og:title" content="Vibe coding 從零到上線"><meta property="og:description" content="用 AI 寫的網站或 App，上線前要做到哪些事。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b4f4a'/%3E%3Cpath d='M8 17l6 6L25 10' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#14211f;--mut:#566664;--line:#cfd9d7;--pri:#0b4f4a;--on:#fff;--tint:#dfecea;--warn:#b63c06;--wbg:#fdeee5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1716;--card:#172220;--ink:#e6eeec;--mut:#9db0ad;--line:#30403d;--pri:#7fd0c5;--on:#0c1f1c;--tint:#1d3431;--warn:#ff9c6b;--wbg:#35211a;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding-bottom:84px}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}ul{list-style:none}a{color:var(--pri)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+code{font:.88em ui-monospace,Menlo,monospace;background:var(--tint);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+.top{background:var(--pri);color:var(--on)}.top>div,.wrap,footer{max-width:1080px;margin:auto;padding-left:24px;padding-right:24px}
+.top>div{padding-top:64px;padding-bottom:56px;display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.2;font-weight:800;text-wrap:balance}.top p{margin-top:18px;max-width:26em}
+fieldset{border:0;margin:0;padding:24px;background:var(--card);color:var(--ink);border-radius:12px;min-width:0}
+legend{float:left;width:100%;font-weight:700;font-size:19px;margin-bottom:8px;padding:0}legend+*{clear:both}
+.q{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+input[type=checkbox]{appearance:none;width:24px;height:24px;flex:none;margin:0;border:2px solid var(--mut);border-radius:6px;background:var(--card);display:grid;place-content:center;cursor:pointer}
+input:checked{background:var(--pri);border-color:var(--pri)}input:checked::after{content:"";width:12px;height:6px;border:solid var(--on);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.lv{margin-top:12px!important;padding:12px 14px;background:var(--tint);border-radius:8px;max-width:none!important}
+.wrap{display:grid;grid-template-columns:180px minmax(0,1fr);gap:56px;padding-top:48px}
+nav{position:sticky;top:24px;align-self:start}nav a{display:block;padding:8px 0;color:var(--mut);text-decoration:none;font-weight:600}
+nav a.on{color:var(--ink)}nav i{display:block;height:4px;border-radius:2px;margin-top:3px;background:linear-gradient(var(--pri),var(--pri)) 0/var(--p,0%) 100% no-repeat var(--line);transition:background-size .25s}
+.stage{padding-bottom:72px}.stage header p{color:var(--mut);max-width:38em;margin-top:6px}h2{font-size:32px;line-height:1.3;font-weight:800}
+h3{font-size:19px;margin-bottom:6px}.group{margin-top:24px}
+.group li{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line);scroll-margin-top:80px}.group li>div{min-width:0}.group input{margin-top:3px}
+label{cursor:pointer}.group li:has(:checked) label{color:var(--mut)}.why{font-size:15px;color:var(--mut);line-height:1.65;margin-top:2px}
+[hidden]{display:none!important}
+.pass{margin-top:20px!important;padding:16px 18px;background:var(--tint);border-radius:8px}.pass b{display:block}
+.prompt{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 18px}.prompt summary{cursor:pointer;font-weight:700;padding:13px 0}.prompt p{padding-bottom:12px}
+button{font:inherit;font-weight:700;background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}.copy{margin-bottom:18px}
+.bad,.review{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px}.bad{background:var(--wbg);border-color:transparent}.bad h3{color:var(--warn)}.bad li{padding:3px 0}
+.review dl>div{display:grid;grid-template-columns:8em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.review dt{font-weight:700}.review .hi dt{color:var(--warn)}.review p{margin-top:12px}
+.diagrams{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.diagrams h3{grid-column:1/-1;margin:0}
+figure{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column}figcaption{font-size:15px;line-height:1.65;color:var(--mut);margin-top:auto}figcaption b{display:block;color:var(--ink);font-size:17px}
+svg{width:100%;height:auto}svg text{font-size:16px;text-anchor:middle;fill:var(--ink)}svg .s{font-size:14px;fill:var(--mut)}svg .f{font-size:14px;text-anchor:start}svg .h{font-weight:700}svg .r{text-anchor:end}svg .kt{fill:var(--on);font-weight:700}
+.b{fill:var(--bg);stroke:var(--mut);stroke-width:1.5}.b.k{fill:var(--pri);stroke:var(--pri)}.l{stroke:var(--ink);stroke-width:1.8;fill:none}.d{stroke:var(--line);stroke-width:1.5}.l.w{stroke:var(--warn)}svg .wt{fill:var(--warn)}
+.go{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:56px 24px}.go>div{max-width:1032px;margin:auto}.go p{color:var(--mut);margin-top:6px;max-width:40em}
+.go ul{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.go li{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px}.go li::after{content:"還沒確認";color:var(--warn);font-weight:700;white-space:nowrap}.go li.ok::after{content:"沒有這個問題";color:var(--pri)}
+footer{padding-top:48px;padding-bottom:40px;font-size:15px;color:var(--mut)}footer h2{font-size:20px;color:var(--ink)}footer li{padding:6px 0}footer p{margin-top:16px}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 24px;z-index:5}.bar>div{max-width:1032px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}.bar b{font-variant-numeric:tabular-nums}.bar a{font-weight:700;white-space:nowrap}
+#reset{background:none;color:var(--mut);border:1px solid var(--line);margin-top:24px}
+@media(max-width:820px){.top>div{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:40px;padding-bottom:36px}.wrap{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:0}
+nav{top:0;z-index:4;background:var(--bg);display:flex;gap:18px;overflow-x:auto;margin:0 -24px;padding:8px 24px;border-bottom:1px solid var(--line);scrollbar-width:none}nav a{white-space:nowrap;font-size:15px;padding:6px 0}html{scroll-padding-top:76px}
+.diagrams,.go ul{grid-template-columns:minmax(0,1fr)}.review dl>div{grid-template-columns:1fr;gap:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="a" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--ink)"/></marker><marker id="aw" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--warn)"/></marker></defs></svg>
+<div class="top"><div><div><h1>Vibe coding 從零到上線</h1><p>用 AI 寫的網站或 App，要做到哪些事才能給別人用。勾選你的情況，下面只會留下你需要做的。</p></div>
+<fieldset id="qs"><legend>你的專案有哪些？</legend>
+<label class="q"><input type="checkbox" value="pub">會給別人用</label>
+<label class="q"><input type="checkbox" value="login">要登入</label>
+<label class="q"><input type="checkbox" value="pii">會存姓名、電話等個人資料</label>
+<label class="q"><input type="checkbox" value="pay">會收錢</label>
+<label class="q"><input type="checkbox" value="work">別人的工作要靠它</label>
+<label class="q"><input type="checkbox" value="ai">產品裡有 AI 功能</label>
+<p class="lv" id="lv" aria-live="polite"></p></fieldset></div></div>
+<div class="wrap"><nav aria-label="階段">@@NAV@@</nav><main>@@STAGES@@</main></div>
+<div class="go" id="go"><div><h2>可以上線了嗎</h2><p>有下面任何一種情況，就先不要上線。點進去做完對應的項目再打勾，這裡會跟著更新。全部排除後，其他沒做完的項目也要看過，確定可以晚點再補。</p><ul>@@GATE@@</ul></div></div>
+<footer><h2>依據</h2><ul>@@REFS@@</ul>
+<p>分級方式和不能上線的條件，是依實務整理的判斷，不是上述標準的原文。法律部分只是提醒，不是法律意見。醫療、金融或大量敏感個資的系統，這份清單不夠，請找專業的人。</p>
+<p>想讓 AI 自動檢查其中一部分，可以試試 <a href="https://github.com/ishoplus/vibe-guard">vibe-guard</a>，支援 Claude Code 和 Codex，目前是早期版本。</p>
+<p>勾選紀錄只存在你的瀏覽器。</p><button type="button" id="reset">清除勾選</button></footer>
+<div class="bar"><div><b id="sum" aria-live="polite"></b><a href="#go">看能不能上線</a></div></div>
+<script>
+(()=>{const $=(s,r=document)=>[...r.querySelectorAll(s)],K='vibe-to-launch';let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch{}
+const boxes=$('input[type=checkbox]'),key=b=>b.id||'q-'+b.value;boxes.forEach(b=>b.checked=!!st[key(b)]);
+const names=['自己用的原型','公開網站','正式服務'],notes=['做基本項目就好。之後要給別人用，再回來重新勾選。','多了安全、手機和回復上一版的檢查。','有帳號、個資、收款，或別人要靠它工作，全部都要做。'];
+function up(){const q=Object.fromEntries($('#qs input').map(b=>[b.value,b.checked])),lv=q.login||q.pii||q.pay||q.work?2:q.pub?1:0;
+$('.group').forEach(g=>{const off=g.dataset.if&&!q[g.dataset.if];let n=0;$('li',g).forEach(l=>{l.hidden=off||+l.dataset.lv>lv;n+=!l.hidden});g.hidden=!n});
+let T=0,D=0;$('.stage').forEach((s,i)=>{const v=$('.group li',s).filter(l=>!l.hidden),d=v.filter(l=>l.querySelector('input').checked).length;s.hidden=!v.length;const a=$('nav a')[i];a.hidden=!v.length;a.style.setProperty('--p',v.length?d/v.length*100+'%':'0%');T+=v.length;D+=d});
+$('.diagrams').forEach(d=>d.hidden=lv<1);$('.review').forEach(d=>d.hidden=lv<1);
+let left=0;$('.go li').forEach(l=>{l.hidden=+l.dataset.min>lv;const ok=document.getElementById(l.dataset.for).checked;l.classList.toggle('ok',ok);left+=!l.hidden&&!ok});
+document.getElementById('lv').innerHTML='<b>'+names[lv]+'，共 '+T+' 項</b><br>'+notes[lv];
+document.getElementById('sum').textContent=D+'／'+T+(left?'，'+left+' 件擋著上線':D<T?'，還剩 '+(T-D)+' 項':'，全部完成');
+st=Object.fromEntries(boxes.filter(b=>b.checked).map(b=>[key(b),1]));try{localStorage.setItem(K,JSON.stringify(st))}catch{}}
+boxes.forEach(b=>b.addEventListener('change',up));
+document.getElementById('reset').onclick=()=>{if(confirm('清除所有勾選？')){boxes.forEach(b=>b.checked=false);up()}};
+$('.copy').forEach(b=>b.onclick=async()=>{const t=b.previousElementSibling;try{await navigator.clipboard.writeText(t.textContent);b.textContent='已複製'}catch{getSelection().selectAllChildren(t);b.textContent='已選取，請按複製鍵'}setTimeout(()=>b.textContent='複製',1800)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$('nav a').forEach(a=>{const on=a.hash==='#'+e.target.id;a.classList.toggle('on',on);const n=a.parentNode;if(on&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-24})}),{rootMargin:'-20% 0px -70%'});$('.stage').forEach(s=>io.observe(s));up()})();
+</script></body></html>
